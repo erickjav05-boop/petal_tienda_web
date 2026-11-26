@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Avisos | Petal{% endblock %}{% block content %}
+<div class="page-heading"><span class="eyebrow">TRANSPARENCIA</span><h1>Avisos de privacidad y legales</h1><p>Aquí encuentras cómo cuidamos tus datos y las reglas de la tienda.</p></div>
+<div class="notice-list">
+{% for n in notices %}
+<a class="notice-card" href="{{ url_for('store.notice', slug=n.slug) }}"><h2>{{ n.titulo }}</h2><p>{{ n.resumen }}</p><span>Leer aviso →</span></a>
+{% else %}<p>Próximamente publicaremos nuestros avisos.</p>{% endfor %}
+</div>{% endblock %}

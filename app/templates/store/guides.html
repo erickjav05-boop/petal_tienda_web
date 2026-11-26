@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block content %}<div class="page-heading"><span class="eyebrow">INSPIRACIÓN Y CUIDADOS</span><h1>Guías Petal</h1></div>
+{% for g in guides %}<article class="guide"><h2>{{ g.titulo }}</h2><p>{{ g.resumen }}</p><p>{{ g.contenido }}</p></article>{% else %}<p>Próximamente publicaremos nuestras guías.</p>{% endfor %}{% endblock %}

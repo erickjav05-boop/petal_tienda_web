@@ -1,0 +1,114 @@
+CREATE DATABASE IF NOT EXISTS petal_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE petal_db;
+
+CREATE TABLE usuarios (
+ id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) NOT NULL, apellidos VARCHAR(120) DEFAULT '',
+ email VARCHAR(160) NOT NULL UNIQUE, telefono VARCHAR(30), password_hash VARCHAR(255) NOT NULL,
+ rol VARCHAR(30) NOT NULL DEFAULT 'cliente', activo BOOLEAN NOT NULL DEFAULT TRUE,
+ created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE categorias (
+ id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) NOT NULL, slug VARCHAR(120) NOT NULL UNIQUE,
+ tipo VARCHAR(30) DEFAULT 'tipo', descripcion TEXT
+) ENGINE=InnoDB;
+
+CREATE TABLE productos (
+ id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(160) NOT NULL, slug VARCHAR(180) NOT NULL UNIQUE,
+ sku VARCHAR(50) UNIQUE, descripcion TEXT, flores_incluidas TEXT, cuidados TEXT, color VARCHAR(60),
+ tamano VARCHAR(30) DEFAULT 'mediano', precio DECIMAL(10,2) NOT NULL, precio_oferta DECIMAL(10,2),
+ costo DECIMAL(10,2) DEFAULT 0, stock INT NOT NULL DEFAULT 0, imagen VARCHAR(255),
+ activo BOOLEAN NOT NULL DEFAULT TRUE, destacado BOOLEAN DEFAULT FALSE,
+ created_at DATETIME DEFAULT CURRENT_TIMESTAMP, INDEX idx_producto_activo (activo)
+) ENGINE=InnoDB;
+
+CREATE TABLE producto_categoria (
+ producto_id INT NOT NULL, categoria_id INT NOT NULL,
+ PRIMARY KEY(producto_id,categoria_id),
+ FOREIGN KEY(producto_id) REFERENCES productos(id) ON DELETE CASCADE,
+ FOREIGN KEY(categoria_id) REFERENCES categorias(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE zonas_envio (
+ id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) NOT NULL,
+ codigo_postal_inicio CHAR(5) NOT NULL, codigo_postal_fin CHAR(5) NOT NULL,
+ costo DECIMAL(10,2) DEFAULT 0, activa BOOLEAN DEFAULT TRUE
+) ENGINE=InnoDB;
+
+CREATE TABLE direcciones (
+ id INT AUTO_INCREMENT PRIMARY KEY, usuario_id INT, alias VARCHAR(60), destinatario VARCHAR(160) NOT NULL,
+ telefono VARCHAR(30) NOT NULL, calle VARCHAR(160) NOT NULL, num_ext VARCHAR(20) NOT NULL,
+ num_int VARCHAR(20), colonia VARCHAR(100) NOT NULL, municipio VARCHAR(100) NOT NULL,
+ estado VARCHAR(100) NOT NULL, codigo_postal CHAR(5) NOT NULL, referencias TEXT,
+ FOREIGN KEY(usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE pedidos (
+ id INT AUTO_INCREMENT PRIMARY KEY, folio VARCHAR(30) NOT NULL UNIQUE, usuario_id INT NULL,
+ email_cliente VARCHAR(160) NOT NULL, nombre_cliente VARCHAR(160) NOT NULL, telefono_cliente VARCHAR(30) NOT NULL,
+ destinatario VARCHAR(160) NOT NULL, telefono_destinatario VARCHAR(30) NOT NULL, calle VARCHAR(160) NOT NULL,
+ num_ext VARCHAR(20) NOT NULL, colonia VARCHAR(100) NOT NULL, municipio VARCHAR(100) NOT NULL,
+ estado VARCHAR(100) NOT NULL, codigo_postal CHAR(5) NOT NULL, fecha_entrega DATE NOT NULL,
+ horario_entrega VARCHAR(40) NOT NULL, dedicatoria TEXT, subtotal DECIMAL(10,2) NOT NULL,
+ envio DECIMAL(10,2) NOT NULL DEFAULT 0, total DECIMAL(10,2) NOT NULL,
+ estado_pedido VARCHAR(30) DEFAULT 'pendiente_pago', estado_pago VARCHAR(30) DEFAULT 'pendiente',
+ stock_descontado BOOLEAN NOT NULL DEFAULT FALSE, requiere_factura BOOLEAN NOT NULL DEFAULT FALSE,
+ rfc VARCHAR(13), razon_social VARCHAR(200), regimen_fiscal VARCHAR(10), uso_cfdi VARCHAR(10), cp_fiscal CHAR(5),
+ created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL, INDEX idx_pedido_folio(folio)
+) ENGINE=InnoDB;
+
+CREATE TABLE detalle_pedidos (
+ id INT AUTO_INCREMENT PRIMARY KEY, pedido_id INT NOT NULL, producto_id INT NULL,
+ nombre_producto VARCHAR(160) NOT NULL, precio_unitario DECIMAL(10,2) NOT NULL,
+ cantidad INT NOT NULL, total_linea DECIMAL(10,2) NOT NULL,
+ FOREIGN KEY(pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE,
+ FOREIGN KEY(producto_id) REFERENCES productos(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE pagos (
+ id INT AUTO_INCREMENT PRIMARY KEY, pedido_id INT NOT NULL, proveedor VARCHAR(40) DEFAULT 'mercadopago', metodo VARCHAR(30) DEFAULT 'tarjeta', marca VARCHAR(30), ultimos4 CHAR(4),
+ referencia_externa VARCHAR(180), monto DECIMAL(10,2) NOT NULL, estado VARCHAR(30) DEFAULT 'pendiente',
+ created_at DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(pedido_id) REFERENCES pedidos(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE movimientos_inventario (
+ id INT AUTO_INCREMENT PRIMARY KEY, producto_id INT NULL, tipo VARCHAR(30) NOT NULL,
+ cantidad INT NOT NULL, motivo VARCHAR(180), created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(producto_id) REFERENCES productos(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE cupones (
+ id INT AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(40) NOT NULL UNIQUE, tipo_descuento VARCHAR(20) DEFAULT 'porcentaje',
+ valor DECIMAL(10,2) NOT NULL, compra_minima DECIMAL(10,2) DEFAULT 0, usos_maximos INT,
+ usos INT DEFAULT 0, activo BOOLEAN DEFAULT TRUE, fecha_inicio DATE, fecha_fin DATE
+) ENGINE=InnoDB;
+
+CREATE TABLE proveedores (
+ id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(160) NOT NULL, contacto VARCHAR(120),
+ telefono VARCHAR(30), email VARCHAR(160), activo BOOLEAN DEFAULT TRUE
+) ENGINE=InnoDB;
+
+CREATE TABLE guias (
+ id INT AUTO_INCREMENT PRIMARY KEY, titulo VARCHAR(180) NOT NULL, slug VARCHAR(180) NOT NULL UNIQUE,
+ resumen VARCHAR(300), contenido TEXT, publicado BOOLEAN DEFAULT FALSE,
+ created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE mensajes_contacto (
+ id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(120) NOT NULL, email VARCHAR(160) NOT NULL,
+ asunto VARCHAR(180), mensaje TEXT NOT NULL, leido BOOLEAN DEFAULT FALSE,
+ created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE bitacora (
+ id INT AUTO_INCREMENT PRIMARY KEY, usuario_id INT NULL, accion VARCHAR(60) NOT NULL,
+ detalle VARCHAR(255), created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE avisos (
+ id INT AUTO_INCREMENT PRIMARY KEY, slug VARCHAR(80) NOT NULL UNIQUE, titulo VARCHAR(160) NOT NULL,
+ resumen VARCHAR(300), contenido TEXT NOT NULL, publicado BOOLEAN NOT NULL DEFAULT TRUE, orden INT DEFAULT 0,
+ updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;

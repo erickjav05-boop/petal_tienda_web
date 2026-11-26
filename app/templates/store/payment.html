@@ -1,0 +1,62 @@
+{% extends 'base.html' %}{% block content %}
+<div class="page-heading"><span class="eyebrow">PAGO SEGURO</span><h1>Pedido {{ order.folio }}</h1><p>Total a pagar: <b>${{ '%.2f'|format(order.total) }} MXN</b></p></div>
+<div class="pay-box">
+<h2>Pago con tarjeta de crédito o débito</h2>
+<p class="notice">🔒 Petal no guarda el número completo ni el CVV de tu tarjeta. Solo conserva la marca y los últimos 4 dígitos como comprobante.</p>
+
+{% if mode == 'mercadopago' %}
+  {% if public_key %}
+  <div id="card-brick"></div>
+  <p id="pay-error" class="flash error" hidden></p>
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+  <script>
+    var PUBLIC_KEY = {{ public_key|tojson }};
+    var AMOUNT = {{ order.total|float|tojson }};
+    var EMAIL = {{ order.email_cliente|tojson }};
+    var PAY_URL = {{ url_for('payments.card', folio=order.folio)|tojson }};
+    var CSRF = document.querySelector('meta[name="csrf-token"]').content;
+    var mp = new MercadoPago(PUBLIC_KEY, {locale: "es-MX"});
+    var settings = {
+      initialization: {amount: AMOUNT, payer: {email: EMAIL}},
+      customization: {paymentMethods: {maxInstallments: 1}},
+      callbacks: {
+        onReady: function () {},
+        onError: function (e) { console.error(e); },
+        onSubmit: function (cardFormData) {
+          return new Promise(function (resolve, reject) {
+            fetch(PAY_URL, {
+              method: "POST",
+              headers: {"Content-Type": "application/json", "X-CSRFToken": CSRF},
+              body: JSON.stringify(cardFormData)
+            }).then(function (r) { return r.json(); }).then(function (d) {
+              if (d.ok) { resolve(); window.location = d.redirect; }
+              else { var el = document.getElementById("pay-error"); el.textContent = d.message; el.hidden = false; reject(); }
+            }).catch(function () { reject(); });
+          });
+        }
+      }
+    };
+    mp.bricks().create("cardPayment", "card-brick", settings);
+  </script>
+  {% else %}
+  <p class="flash error">Falta configurar MERCADOPAGO_PUBLIC_KEY en el archivo .env.</p>
+  {% endif %}
+
+{% else %}
+  <div class="notice"><b>Modo demostración:</b> no se realiza ningún cobro. Usa una tarjeta de prueba, por ejemplo <b>4242 4242 4242 4242</b> (aprobada) o <b>4000 0000 0000 0002</b> (rechazada), cualquier fecha futura y un CVV de 3 dígitos. Estos datos <b>no se envían al servidor</b>; solo se manda la marca y los últimos 4 dígitos.</div>
+  <form id="demo-card-form" method="post" action="{{ url_for('payments.demo', folio=order.folio) }}" autocomplete="off" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="ultimos4" id="ultimos4"><input type="hidden" name="marca" id="marca">
+    {# Los campos de tarjeta NO tienen atributo name: el navegador no los envía. #}
+    <div class="form-grid">
+      <label>Número de tarjeta<input id="card-number" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000"></label>
+      <label>Nombre del titular<input id="card-holder" placeholder="Como aparece en la tarjeta"></label>
+      <label>Vencimiento (MM/AA)<input id="card-exp" inputmode="numeric" maxlength="5" placeholder="MM/AA"></label>
+      <label>CVV<input id="card-cvv" type="password" inputmode="numeric" maxlength="4" placeholder="123"></label>
+    </div>
+    <p id="card-error" class="flash error" hidden></p>
+    <button class="btn">Pagar ${{ '%.2f'|format(order.total) }} MXN</button>
+  </form>
+  <script src="{{ url_for('static', filename='js/card_demo.js') }}"></script>
+{% endif %}
+</div>{% endblock %}

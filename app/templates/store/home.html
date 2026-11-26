@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from '_macros.html' import product_image %}{% block content %}
+<section class="hero">
+  <div class="hero-copy"><span class="eyebrow">DETALLES QUE FLORECEN</span><h1>Hay sentimientos<br>que merecen flores.</h1>
+  <p>Arreglos especiales para acompañar los momentos que más importan.</p><a class="btn" href="{{ url_for('store.catalog') }}">Descubrir la colección</a></div>
+  <div class="hero-image"><span>Imagen principal<br>pendiente</span></div>
+</section>
+<section class="section-head"><div><span class="eyebrow">SELECCIÓN PETAL</span><h2>Flores para cada historia</h2></div><a href="{{ url_for('store.catalog') }}">Ver todo →</a></section>
+<div class="product-grid">{% for p in products %}<article class="product-card">
+<a href="{{ url_for('store.product_detail', slug=p.slug) }}">{{ product_image(p) }}<h3>{{ p.nombre }}</h3></a>
+<p class="price">${{ '%.2f'|format(p.precio_actual) }} MXN</p><form method="post" action="{{ url_for('cart.add_to_cart', product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-small">Agregar al carrito</button></form></article>{% else %}<p>Aún no hay productos. Ejecuta app.seed para cargar ejemplos.</p>{% endfor %}</div>
+<section class="story" id="nosotros"><span class="eyebrow">HECHO CON INTENCIÓN</span><h2>Un detalle puede decirlo todo.</h2><p>En Petal creemos que cada flor guarda una emoción. Creamos arreglos con cuidado para que puedas compartirla.</p></section>
+{% endblock %}

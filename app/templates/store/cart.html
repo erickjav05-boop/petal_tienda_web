@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% from '_macros.html' import product_image %}{% block content %}
+<div class="page-heading"><span class="eyebrow">TU SELECCIÓN</span><h1>Carrito</h1></div>
+{% if items %}
+<div class="cart-list" id="cart-list" data-url="{{ url_for('cart.set_quantity', product_id=0) }}">
+{% for item in items %}
+<div class="cart-row" data-id="{{ item.product.id }}" data-max="{{ item.product.stock }}">
+  {{ product_image(item.product, "thumb") }}
+  <div><b>{{ item.product.nombre }}</b><p>${{ '%.2f'|format(item.product.precio_actual) }} MXN</p><small class="stock-note" hidden>Solo hay {{ item.product.stock }} disponibles.</small></div>
+  <div class="qty">
+    <button type="button" class="qty-btn" data-delta="-1" aria-label="Menos">−</button>
+    <input type="number" class="qty-input" min="1" max="{{ item.product.stock }}" value="{{ item.qty }}" aria-label="Cantidad">
+    <button type="button" class="qty-btn" data-delta="1" aria-label="Más">+</button>
+  </div>
+  <b class="line-total">${{ '%.2f'|format(item.line) }}</b>
+  <button type="button" class="link-button remove">Quitar</button>
+</div>
+{% endfor %}
+</div>
+<div class="cart-total"><h2>Subtotal: $<span id="subtotal">{{ '%.2f'|format(subtotal) }}</span> MXN</h2><a class="btn" href="{{ url_for('cart.checkout') }}">Continuar al checkout</a></div>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+{% else %}<p>Tu carrito está vacío.</p><a class="btn" href="{{ url_for('store.catalog') }}">Explorar catálogo</a>{% endif %}
+{% endblock %}

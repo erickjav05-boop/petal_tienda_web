@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% from '_macros.html' import product_image %}{% block content %}
+<div class="product-detail">{{ product_image(product) }}
+<div><span class="eyebrow">COLECCIÓN PETAL</span><h1>{{ product.nombre }}</h1><p>{{ product.descripcion }}</p><p class="price large">${{ '%.2f'|format(product.precio_actual) }} MXN</p><p>Disponibles: {{ product.stock }}</p>{% if product.flores_incluidas %}<p><b>Incluye:</b> {{ product.flores_incluidas }}</p>{% endif %}{% if product.cuidados %}<p><b>Cuidados:</b> {{ product.cuidados }}</p>{% endif %}
+<form method="post" action="{{ url_for('cart.add_to_cart', product_id=product.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Agregar al carrito</button></form></div></div>
+{% endblock %}

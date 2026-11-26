@@ -1,0 +1,9 @@
+{# Espacio para fotografías: si el producto no tiene imagen se muestra un recuadro vacío.
+   Las fotos se suben desde Administrar > Productos > Editar. #}
+{% macro product_image(p, css='') -%}
+{%- if p.imagen -%}
+<img class="{{ css }}" src="{{ url_for('static', filename=p.imagen) if p.imagen.startswith('uploads/') else p.imagen }}" alt="{{ p.nombre }}">
+{%- else -%}
+<div class="img-placeholder {{ css }}" role="img" aria-label="Imagen pendiente de {{ p.nombre }}"><span>Imagen<br>pendiente</span></div>
+{%- endif -%}
+{%- endmacro %}

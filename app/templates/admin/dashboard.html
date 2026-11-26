@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block content %}
+<div class="page-heading"><span class="eyebrow">PANEL PETAL</span><h1>Administración</h1><p>Gestiona tu florería desde un solo lugar.</p></div>
+<div class="stats"><div><span>Productos</span><strong>{{ products }}</strong></div><div><span>Pedidos</span><strong>{{ orders }}</strong></div><div><span>Pendientes de pago</span><strong>{{ pending }}</strong></div><div><span>Pagados sin stock</span><strong>{{ review }}</strong></div><div><span>Clientes</span><strong>{{ customers }}</strong></div></div>
+<div class="stats admin-stats-extra"><div><span>Categorías</span><strong>{{ categories }}</strong></div><div><span>Productos con stock bajo (5 o menos)</span><strong>{{ low_stock }}</strong></div></div>
+<h2 class="admin-section-title">Indicadores</h2><div class="kpi-grid">{% for k in kpis %}<div><span>{{ k.name }}</span><strong>{{ k.value }}</strong><small>Meta: {{ k.goal }}</small>{% if k.extra %}<br><small>{{ k.extra }}</small>{% endif %}</div>{% endfor %}</div>
+<h2 class="admin-section-title">Herramientas de administración</h2><div class="admin-menu">
+<a href="{{ url_for('admin.products') }}"><b>✿ Productos</b><span>Agregar, editar, fotografiar y eliminar productos</span></a>
+<a href="{{ url_for('admin.categories') }}"><b>▦ Categorías</b><span>Organizar el catálogo de la tienda</span></a>
+<a href="{{ url_for('admin.customers') }}"><b>♡ Clientes</b><span>Consultar y administrar cuentas</span></a>
+<a href="{{ url_for('admin.inventory') }}"><b>▤ Inventario</b><span>Registrar entradas, salidas y existencias</span></a>
+<a href="{{ url_for('admin.orders') }}"><b>♧ Pedidos</b><span>Consultar compras y actualizar estados</span></a>
+<a href="{{ url_for('admin.users') }}"><b>☺ Usuarios</b><span>Ver cuentas, roles y estado</span></a>
+<a href="{{ url_for('admin.notices') }}"><b>§ Avisos de privacidad</b><span>Editar textos legales</span></a>
+<a href="{{ url_for('admin.zones') }}"><b>⌖ Zonas de envío</b><span>Cobertura por código postal y tarifas</span></a>
+<a href="{{ url_for('admin.audit_log') }}"><b>☰ Bitácora</b><span>Historial de acciones sensibles</span></a>
+</div>{% endblock %}

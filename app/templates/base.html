@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Petal | Flores que dicen lo que tú no puedes{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('store.home') }}">
+    <img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="Petal" class="brand-logo">
+    <span>Petal</span>
+  </a>
+  <nav>
+    <a href="{{ url_for('store.catalog') }}">Tienda</a>
+    <a href="{{ url_for('store.guides') }}">Guías</a>
+    <a href="{{ url_for('store.home') }}#nosotros">Nosotros</a>
+    <a href="{{ url_for('store.notices') }}">Avisos de privacidad</a>
+    {% if current_user.is_authenticated and current_user.rol in staff_roles %}
+      <a href="{{ url_for('admin.dashboard') }}">Administrar</a>
+    {% endif %}
+  </nav>
+  <div class="header-actions">
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('auth.logout') }}">Salir</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Entrar</a>
+    {% endif %}
+    <a class="cart-link" href="{{ url_for('cart.view_cart') }}">Carrito <span class="cart-badge" id="cart-count" {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span></a>
+  </div>
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer"><div class="brand">✿ petal</div><p>Flores que dicen lo que tú no puedes.</p><small>© 2026 Petal. Tienda de flores en línea. · <a href="{{ url_for('store.notices') }}">Avisos de privacidad</a></small></footer>
+</body></html>

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% from '_macros.html' import product_image %}{% block title %}Catálogo | Petal{% endblock %}{% block content %}
+<div class="page-heading"><span class="eyebrow">ENCUENTRA TU DETALLE</span><h1>Nuestra colección</h1><p>Flores frescas para cada ocasión.</p></div>
+<form class="search-form" method="get"><input name="q" value="{{ q }}" placeholder="Buscar flores o arreglos..."><button class="btn">Buscar</button></form>
+<div class="product-grid">{% for p in products %}<article class="product-card"><a href="{{ url_for('store.product_detail', slug=p.slug) }}">{{ product_image(p) }}<h3>{{ p.nombre }}</h3></a><p class="price">${{ '%.2f'|format(p.precio_actual) }} MXN</p><form method="post" action="{{ url_for('cart.add_to_cart', product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-small">Agregar al carrito</button></form></article>{% else %}<p>No encontramos productos con esa búsqueda.</p>{% endfor %}</div>
+{% endblock %}

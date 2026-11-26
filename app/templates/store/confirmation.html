@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}
+<div class="confirmation"><span class="eyebrow">GRACIAS POR ELEGIR PETAL</span>
+{% if order.estado_pago == 'pagado' %}<h1>¡Pago recibido!</h1>{% else %}<h1>Tu pedido está registrado</h1>{% endif %}
+<p>Folio: <b>{{ order.folio }}</b></p><p>Correo: {{ order.email_cliente }}</p><p>Entrega: {{ order.fecha_entrega }} · {{ order.horario_entrega }}</p>
+<h2>Total: ${{ '%.2f'|format(order.total) }} MXN</h2>
+{% if order.requiere_factura %}<p>Factura solicitada a nombre de {{ order.razon_social }} (RFC {{ order.rfc }}).</p>{% endif %}
+{% if order.estado_pago == 'pagado' %}<p>Estado: {{ order.estado_pedido }}.</p>
+{% else %}<p>Tu pedido aún no está pagado.</p><a class="btn" href="{{ url_for('payments.payment', folio=order.folio) }}">Ir a pagar</a>{% endif %}
+<a class="btn btn-outline" href="{{ url_for('store.catalog') }}">Seguir explorando</a></div>
+{% endblock %}

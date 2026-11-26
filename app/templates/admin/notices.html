@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<div class="admin-top"><div><span class="eyebrow">LEGAL</span><h1>Avisos de privacidad</h1><p>Edita los textos que ven los clientes en la tienda.</p></div></div>
+<div class="table-wrap"><table><tr><th>Aviso</th><th>Dirección</th><th>Estado</th><th>Actualizado</th><th></th></tr>
+{% for n in notices %}<tr><td>{{ n.titulo }}</td><td>/avisos/{{ n.slug }}</td><td>{{ 'Publicado' if n.publicado else 'Oculto' }}</td><td>{{ n.updated_at.strftime('%d/%m/%Y') if n.updated_at else '—' }}</td><td><a class="text-action" href="{{ url_for('admin.notice_edit', notice_id=n.id) }}">Editar</a></td></tr>{% else %}<tr><td colspan="5">Sin avisos. Ejecuta python -m app.seed.</td></tr>{% endfor %}</table></div>{% endblock %}

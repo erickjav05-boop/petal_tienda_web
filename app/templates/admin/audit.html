@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block content %}<div class="page-heading"><span class="eyebrow">SEGURIDAD</span><h1>Bitácora</h1><p>Últimas 200 acciones sensibles.</p></div>
+<div class="table-wrap"><table><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr>{% for l in logs %}<tr><td>{{ l.created_at.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ l.usuario_id or 'sistema' }}</td><td>{{ l.accion }}</td><td>{{ l.detalle }}</td></tr>{% else %}<tr><td colspan="4">Sin registros.</td></tr>{% endfor %}</table></div>{% endblock %}

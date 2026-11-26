@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}<div class="page-heading"><h1>Pedidos</h1></div>
+<div class="table-wrap"><table><tr><th>Folio</th><th>Cliente</th><th>Total</th><th>Pago</th><th>Factura</th><th>Estado</th><th>Actualizar</th></tr>
+{% for o in orders %}<tr><td>{{ o.folio }}</td><td>{{ o.nombre_cliente }}</td><td>${{ '%.2f'|format(o.total) }}</td><td>{{ o.estado_pago }}</td>
+<td>{% if o.requiere_factura %}{{ o.rfc }}<br><small>{{ o.razon_social }} · {{ o.regimen_fiscal }} · {{ o.uso_cfdi }} · CP {{ o.cp_fiscal }}</small>{% else %}—{% endif %}</td>
+<td>{{ labels[o.estado_pedido] or o.estado_pedido }}</td>
+<td><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="order_id" value="{{ o.id }}"><select name="estado_pedido">{% for st in states %}<option value="{{ st }}" {% if o.estado_pedido==st %}selected{% endif %}>{{ labels[st] }}</option>{% endfor %}</select><button class="btn btn-small">Guardar</button></form></td></tr>
+{% else %}<tr><td colspan="7">Todavía no hay pedidos.</td></tr>{% endfor %}</table></div>{% endblock %}

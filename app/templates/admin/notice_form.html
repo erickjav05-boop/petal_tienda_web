@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}
+<div class="page-heading"><span class="eyebrow">LEGAL</span><h1>Editar aviso</h1><p>Separa los párrafos con una línea en blanco. Una línea que empiece con <code>## </code> será un subtítulo.</p></div>
+<form class="admin-form" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Título *<input name="titulo" required maxlength="160" value="{{ notice.titulo }}"></label>
+<label>Resumen (se ve en la lista)<input name="resumen" maxlength="300" value="{{ notice.resumen or '' }}"></label>
+<label>Contenido *<textarea name="contenido" rows="18" required>{{ notice.contenido }}</textarea></label>
+<label class="check-label"><input type="checkbox" name="publicado" {% if notice.publicado %}checked{% endif %}> Visible en la tienda</label>
+<div class="form-actions"><a class="btn btn-outline" href="{{ url_for('admin.notices') }}">Cancelar</a><button class="btn">Guardar aviso</button></div></form>{% endblock %}

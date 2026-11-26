@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}{{ notice.titulo }} | Petal{% endblock %}{% block content %}
+<div class="page-heading"><span class="eyebrow">AVISO</span><h1>{{ notice.titulo }}</h1><p>Última actualización: {{ notice.updated_at.strftime('%d/%m/%Y') if notice.updated_at else '—' }}</p></div>
+<article class="guide notice-body">
+{% for block in notice.contenido.replace('\r\n', '\n').split('\n\n') %}{% set b = block.strip() %}{% if b.startswith('## ') %}<h2>{{ b[3:] }}</h2>{% elif b %}<p>{{ b }}</p>{% endif %}{% endfor %}
+</article>
+{% if others %}<p class="notice-others">Otros avisos: {% for o in others %}<a href="{{ url_for('store.notice', slug=o.slug) }}">{{ o.titulo }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% endblock %}

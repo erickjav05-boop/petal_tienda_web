@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block content %}
+<div class="page-heading"><span class="eyebrow">CASI ES TUYO</span><h1>Datos de entrega</h1><p>Puedes comprar como invitado. No necesitas crear una cuenta.</p></div>
+<form method="post" class="checkout-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h2>Datos de quien compra</h2><div class="form-grid"><label>Nombre completo *<input name="nombre" required></label><label>Correo electrónico *<input type="email" name="email" required></label><label>Teléfono *<input name="telefono" required></label></div>
+<h2>Datos de entrega</h2><div class="form-grid"><label>Nombre del destinatario *<input name="destinatario" required></label><label>Teléfono destinatario *<input name="telefono_destinatario" required></label><label>Calle *<input name="calle" required></label><label>Número exterior *<input name="num_ext" required></label><label>Colonia *<input name="colonia" required></label><label>Municipio o alcaldía *<input name="municipio" required></label><label>Estado *<input name="estado" required></label><label>Código postal *<input name="codigo_postal" maxlength="5" pattern="[0-9]{5}" required></label><label>Fecha de entrega *<input type="date" name="fecha_entrega" required></label><label>Horario *<select name="horario_entrega"><option>09:00 a 13:00</option><option>13:00 a 17:00</option><option>17:00 a 20:00</option></select></label></div>
+<label>Dedicatoria<textarea name="dedicatoria" rows="3"></textarea></label>
+<h2>Facturación (opcional)</h2>
+<label class="check-label"><input type="checkbox" name="requiere_factura" id="requiere_factura"> Necesito factura (CFDI)</label>
+<div class="fiscal-fields" id="fiscal-fields"><div class="form-grid">
+<label>RFC *<input name="rfc" maxlength="13" style="text-transform:uppercase"></label>
+<label>Razón social *<input name="razon_social" maxlength="200"></label>
+<label>Régimen fiscal *<select name="regimen_fiscal"><option value="">Selecciona…</option><option value="601">601 · General de Ley Personas Morales</option><option value="605">605 · Sueldos y Salarios</option><option value="612">612 · Personas Físicas con Actividades Empresariales</option><option value="616">616 · Sin obligaciones fiscales</option><option value="621">621 · Incorporación Fiscal</option><option value="626">626 · RESICO</option></select></label>
+<label>Uso de CFDI *<select name="uso_cfdi"><option value="">Selecciona…</option><option value="G01">G01 · Adquisición de mercancías</option><option value="G03">G03 · Gastos en general</option><option value="S01">S01 · Sin efectos fiscales</option></select></label>
+<label>Código postal fiscal *<input name="cp_fiscal" maxlength="5" pattern="[0-9]{5}"></label></div></div>
+<script>document.getElementById('requiere_factura').addEventListener('change',function(){document.getElementById('fiscal-fields').classList.toggle('open',this.checked)});</script>
+<aside class="checkout-summary"><h3>Resumen</h3>{% for item in items %}<p>{{ item.qty }} × {{ item.product.nombre }} — ${{ '%.2f'|format(item.line) }}</p>{% endfor %}<b>Subtotal: ${{ '%.2f'|format(subtotal) }} MXN</b><p>El envío se calcula según la zona y código postal.</p></aside>
+<p class="notice">El pago es con tarjeta en el siguiente paso. Petal no guarda el número ni el CVV de tu tarjeta.</p>
+<label class="check-label"><input type="checkbox" name="acepta_privacidad" required> He leído y acepto el <a href="{{ url_for('store.notice', slug='privacidad') }}" target="_blank">aviso de privacidad</a> *</label><button class="btn">Crear pedido y continuar al pago</button></form>
+{% endblock %}

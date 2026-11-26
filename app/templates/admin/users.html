@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block content %}
+<div class="admin-top"><div><span class="eyebrow">SEGURIDAD</span><h1>Usuarios</h1><p>Todas las cuentas de la tienda. Las contraseñas nunca se muestran.</p></div></div>
+<form class="search-form admin-search" method="get"><input name="q" value="{{ q }}" placeholder="Buscar por nombre o correo"><select name="rol"><option value="">Todos los roles</option>{% for r in roles %}<option value="{{ r }}" {% if r == selected_role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select><button class="btn">Filtrar</button></form>
+<div class="table-wrap"><table><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Alta</th>{% if current_user.rol == 'admin' %}<th>Acciones</th>{% endif %}</tr>
+{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.nombre }} {{ u.apellidos }}</td><td>{{ u.email }}</td><td>{{ u.rol }}</td><td>{{ 'Activo' if u.activo else 'Inactivo' }}</td><td>{{ u.created_at.strftime('%d/%m/%Y') if u.created_at else '—' }}</td>
+{% if current_user.rol == 'admin' %}<td>{% if u.id != current_user.id %}
+<form class="inline-form" method="post" action="{{ url_for('admin.user_role', user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="rol">{% for r in roles %}<option value="{{ r }}" {% if r == u.rol %}selected{% endif %}>{{ r }}</option>{% endfor %}</select><button class="btn btn-small btn-outline">Cambiar rol</button></form>
+<form class="inline-form" method="post" action="{{ url_for('admin.user_state', user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-action">{{ 'Desactivar' if u.activo else 'Activar' }}</button></form>
+{% else %}<small>Tu cuenta</small>{% endif %}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="7">No hay usuarios con ese filtro.</td></tr>{% endfor %}</table></div>
+{% if current_user.rol == 'admin' %}
+<form class="admin-form compact-form" method="post" action="{{ url_for('admin.user_new') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>Nueva cuenta del personal</h2>
+<div class="form-grid"><label>Nombre *<input name="nombre" required></label><label>Apellidos<input name="apellidos"></label><label>Correo *<input type="email" name="email" required></label><label>Contraseña inicial * (mínimo 8)<input type="password" name="password" minlength="8" required></label><label>Rol *<select name="rol">{% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select></label></div>
+<button class="btn">Crear usuario</button></form>{% endif %}
+{% endblock %}
